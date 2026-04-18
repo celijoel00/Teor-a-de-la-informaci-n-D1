@@ -1,0 +1,55 @@
+% Deber 1 - Bimestre 1: Cálculo de Entropía y Visualización
+% Estudiante: Joel
+% Asignatura: Teoría de la Información 
+
+clc; clear; close all;
+
+f1 = [0.5, 0.5]; 
+f2 = [0.1, 0.2, 0.3, 0.4]; 
+f3 = ones(1, 8) / 8; 
+
+fuentes = {f1, f2, f3};
+nombres = {'Fuente 1 (Binaria)', 'Fuente 2 (4 Símb.)', 'Fuente 3 (8 Símb.)'};
+entropias = zeros(1, 3);
+
+fprintf('=== RESULTADOS DEL CÁLCULO DE ENTROPÍA ===\n\n');
+
+for i = 1:length(fuentes)
+    P = fuentes{i};
+    H = -sum(P(P > 0) .* log2(P(P > 0)));
+    entropias(i) = H;
+    
+    fprintf('%s:\n', nombres{i});
+    fprintf('  H(X) = %.4f bits/símbolo\n', H);
+    fprintf('------------------------------------------\n');
+end
+
+figure('Name', 'Análisis de Entropía - Deber 1', 'Color', 'w');
+
+subplot(2, 1, 1);
+b = bar(entropias, 'FaceColor', 'flat');
+b.CData(1,:) = [0 0.45 0.74]; % Azul
+b.CData(2,:) = [0.85 0.33 0.1]; % Naranja
+b.CData(3,:) = [0.47 0.67 0.19]; % Verde
+
+set(gca, 'XTickLabel', {'F1', 'F2', 'F3'});
+ylabel('H(X) [bits/símbolo]');
+title('Comparación de Entropía por Fuente');
+grid on;
+text(1:3, entropias, num2str(entropias', '%.2f'), ...
+    'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'center', 'FontWeight', 'bold');
+
+subplot(2, 1, 2);
+p_axis = 0:0.01:1;
+h_teorica = -p_axis.*log2(p_axis) - (1-p_axis).*log2(1-p_axis);
+h_teorica(isnan(h_teorica)) = 0; % Limpiar errores en 0 y 1
+
+plot(p_axis, h_teorica, 'LineWidth', 2, 'Color', [0.5 0 0.5]);
+hold on;
+plot(0.5, 1, 'ro', 'MarkerFaceColor', 'r'); % Punto de la Fuente 1
+text(0.52, 0.95, 'F1 (p=0.5, H=1)', 'FontSize', 9);
+
+xlabel('Probabilidad (p)');
+ylabel('Entropía H(p)');
+title('Función de Entropía Binaria (Teoría)');
+grid on;
